@@ -177,11 +177,58 @@ export function deleteIngredient(data, name) {
   }
 }
 
+// 즐겨찾기·리스트·메모·체크 재료·출제 범위 설정 (레시피 데이터 자체는 제외)
+const PERSONAL_KEYS = {
+  favorites: 'recipe-trainer:favorites:v1',
+  lists: 'recipe-trainer:lists:v1',
+  memos: 'recipe-trainer:memos:v1',
+  checks: 'recipe-trainer:check-ingredients:v1',
+  blendExact: 'recipe-trainer:blend-exact:v1',
+  settings: 'recipe-trainer:settings:v1',
+}
+
+export function collectPersonal() {
+  const out = {}
+  for (const [name, key] of Object.entries(PERSONAL_KEYS)) {
+    try {
+      const v = localStorage.getItem(key)
+      if (v != null) out[name] = JSON.parse(v)
+    } catch {
+      /* 읽기 실패한 항목은 건너뜀 */
+    }
+  }
+  return out
+}
+
+export function restorePersonal(p) {
+  for (const [name, key] of Object.entries(PERSONAL_KEYS)) {
+    if (p?.[name] === undefined) continue
+    try {
+      localStorage.setItem(key, JSON.stringify(p[name]))
+    } catch {
+      /* 저장 실패한 항목은 건너뜀 */
+    }
+  }
+}
+
+// 개인 설정 요약 (불러오기 전에 확인용)
+export function personalSummary(p) {
+  const parts = []
+  if (p?.favorites?.length) parts.push(`즐겨찾기 ${p.favorites.length}개`)
+  if (p?.lists?.length) parts.push(`리스트 ${p.lists.length}개`)
+  const memoCount = Object.values(p?.memos || {}).reduce((n, l) => n + l.length, 0)
+  if (memoCount) parts.push(`메모 ${memoCount}개`)
+  if (p?.checks) parts.push('체크 재료 설정')
+  if (p?.settings) parts.push('출제 범위 설정')
+  return parts.join(', ')
+}
+
 export function downloadJson(data) {
-  const { _source, ...clean } = data // eslint-disable-line no-unused-vars
+  const { _source, personal, ...clean } = data // eslint-disable-line no-unused-vars
   const errs = validateData(clean)
   if (errs.length) return errs
-  const blob = new Blob([JSON.stringify(clean, null, 1)], { type: 'application/json' })
+  const out = { ...clean, personal: collectPersonal() }
+  const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = 'recipes.json'

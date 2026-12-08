@@ -10,6 +10,7 @@ const blankRow = () => ({ key: `n${rowSeq++}`, ingredient: '', unit: 'g', amount
 export default function MenuEditor({ data, menu, defaultGroup, onSave, onDelete, onDataChange, onCancel }) {
   const [d, setD] = useState(() => (menu ? menuToDraft(menu) : { ...emptyDraft(defaultGroup), rows: [blankRow()] }))
   const [errors, setErrors] = useState([])
+  const [blendTouched, setBlendTouched] = useState(false) // 블렌딩 체크를 직접 건드렸으면 자동 체크 안 함
   const [newIng, setNewIng] = useState('')
   const [ingMsg, setIngMsg] = useState('')
 
@@ -76,7 +77,14 @@ export default function MenuEditor({ data, menu, defaultGroup, onSave, onDelete,
       <section className="ed-card">
         <label className="ed-field">
           <span>메뉴 이름</span>
-          <input value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder="예: 아이스 윈터 뱅쇼" />
+          <input
+            value={d.name}
+            onChange={(e) => {
+              const name = e.target.value
+              set(!blendTouched && /프라페|쉐이크|주스/.test(name) ? { name, isBlended: true } : { name })
+            }}
+            placeholder="예: 아이스 윈터 뱅쇼"
+          />
         </label>
 
         <div className="ed-field">
@@ -115,7 +123,14 @@ export default function MenuEditor({ data, menu, defaultGroup, onSave, onDelete,
 
         <div className="ed-checks">
           <label>
-            <input type="checkbox" checked={d.isBlended} onChange={(e) => set({ isBlended: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={d.isBlended}
+              onChange={(e) => {
+                setBlendTouched(true)
+                set({ isBlended: e.target.checked })
+              }}
+            />
             블렌딩 음료 (쉐이크·프라페·주스)
           </label>
           <label>

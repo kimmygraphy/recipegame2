@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { validateData } from '../lib/data'
-import { downloadJson } from '../lib/edit'
+import { downloadJson, restorePersonal, personalSummary } from '../lib/edit'
 
 export default function DataScreen({ current, onLoad, onClear, onBack }) {
   const fileRef = useRef(null)
@@ -10,9 +10,16 @@ export default function DataScreen({ current, onLoad, onClear, onBack }) {
   async function readFile(file) {
     setErrors([])
     try {
-      const d = JSON.parse(await file.text())
+      const { personal, ...d } = JSON.parse(await file.text())
       const errs = validateData(d)
       if (errs.length) return setErrors(errs)
+      const summary = personalSummary(personal)
+      if (summary && window.confirm(`이 파일에 ${summary}도 들어 있어요. 이 기기에 같이 불러올까요?\n(취소하면 레시피만 불러와요)`)) {
+        restorePersonal(personal)
+        onLoad(d, 'upload')
+        window.location.reload() // 불러온 즐겨찾기·리스트·설정을 화면에 바로 반영
+        return
+      }
       onLoad(d, 'upload')
     } catch {
       setErrors(['JSON을 읽지 못했어요. xlsx_to_json.py로 만든 파일인지 확인해 주세요.'])
@@ -71,7 +78,7 @@ export default function DataScreen({ current, onLoad, onClear, onBack }) {
               : '앱에서 고친 내용은 아직 없어요.'}
           </p>
           <p className="hint">
-            앱에서 고친 레시피는 이 기기에만 저장돼요. 내려받아서 보관해두면 다른 기기에 올리거나 브라우저 데이터가 지워져도 되살릴 수 있어요.
+            레시피와 함께 즐겨찾기·리스트·메모·체크 재료·출제 범위 설정도 파일에 같이 담겨요. 다른 기기에서 이 파일을 올리면 같이 불러올지 물어봐요.
           </p>
           <button
             className="primary"
@@ -80,7 +87,7 @@ export default function DataScreen({ current, onLoad, onClear, onBack }) {
               setErrors(errs)
             }}
           >
-            지금 레시피 JSON 내려받기
+            레시피 + 내 설정 내려받기
           </button>
         </section>
       )}
