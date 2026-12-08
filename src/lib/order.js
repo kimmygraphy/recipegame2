@@ -1,4 +1,6 @@
-import { groupOf, weightOf, sizeModeOf } from './settings.js'
+import { groupOf, weightOf, sizeModeOf, sourceOf } from './settings.js'
+import { loadFavorites } from './favorites.js'
+import { loadLists, listMenus } from './lists.js'
 import { buildCandidates } from './candidates.js'
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
@@ -6,7 +8,26 @@ let seq = 0
 const uid = () => `r${Date.now().toString(36)}${(seq++).toString(36)}`
 
 // 그룹을 가중치대로 먼저 뽑고, 그 그룹 안에서 메뉴를 고르게 뽑음
+// 즐겨찾기 모드에서 실제로 출제될 메뉴들 (즐겨찾기가 비었으면 빈 배열)
+export function favoriteMenus(data) {
+  const favs = new Set(loadFavorites())
+  return data.menus.filter((m) => favs.has(m.id))
+}
+
+// 지금 출제 대상의 이름과 메뉴들. 전체면 null
+export function sourcePool(data, settings) {
+  const src = sourceOf(settings)
+  if (src === 'fav') return { label: '★ 즐겨찾기', menus: favoriteMenus(data) }
+  if (src.startsWith('list:')) {
+    const list = loadLists().find((l) => 'list:' + l.id === src)
+    return { label: list ? `≡ ${list.title}` : '삭제된 리스트', menus: listMenus(data, list) }
+  }
+  return null
+}
+
 function pickMenu(data, settings) {
+  const src = sourcePool(data, settings)
+  if (src?.menus.length) return pick(src.menus)
   const byGroup = {}
   data.menus.forEach((m) => (byGroup[groupOf(m)] ||= []).push(m))
   const pool = Object.entries(byGroup)

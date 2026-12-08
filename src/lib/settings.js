@@ -11,6 +11,13 @@ export const SIZE_MODES = [
 ]
 export const sizeModeOf = (settings) => SIZE_MODES.find((m) => m.id === settings?.sizeMode) || SIZE_MODES[1]
 
+// 출제 대상: all = 전체(그룹 가중치), fav = 즐겨찾기한 메뉴만
+// 출제 대상: all = 전체, fav = 즐겨찾기, list:<id> = 나만의 리스트
+export const sourceOf = (settings) => {
+  const s = settings?.source
+  return s === 'fav' || (typeof s === 'string' && s.startsWith('list:')) ? s : 'all'
+}
+
 export const difficultyOf = (settings) => (settings?.difficulty === 'hard' ? 'hard' : 'easy')
 
 export const groupOf = (menu) => menu.group || DEFAULT_GROUP

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadData, saveData, clearData } from './lib/data'
-import { makeOrder, newCupInput } from './lib/order'
-import { loadSettings, saveSettings, difficultyOf } from './lib/settings'
+import { makeOrder, newCupInput, sourcePool } from './lib/order'
+import { loadSettings, saveSettings, difficultyOf, sourceOf } from './lib/settings'
 import { gradeOrder } from './lib/grade'
 import { renameIngredient } from './lib/edit'
 import { loadChecks, saveChecks, resetChecks } from './lib/checks'
@@ -142,6 +142,13 @@ export default function App() {
         </div>
       </header>
 
+      {sourceOf(settings) !== 'all' && (
+        <p className="tally mode-line">
+          {sourcePool(data, settings).menus.length
+            ? `${sourcePool(data, settings).label} ${sourcePool(data, settings).menus.length}개에서 출제 중`
+            : `${sourcePool(data, settings).label}에 메뉴가 없어서 전체에서 출제 중`}
+        </p>
+      )}
       {tally.total > 0 && (
         <p className="tally">
           이번에 {tally.total}잔 중 <strong>{tally.ok}잔</strong> 정답

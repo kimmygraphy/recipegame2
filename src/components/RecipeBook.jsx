@@ -5,6 +5,8 @@ import { groupOf, groupsOf } from '../lib/settings'
 import { loadFavorites, saveFavorites } from '../lib/favorites'
 import { loadMemos, saveMemos, newMemoId } from '../lib/memos'
 import Memos from './Memos'
+import ListPicker from './ListPicker'
+import { loadLists, saveLists } from '../lib/lists'
 import IngredientStatus from './IngredientStatus'
 import { isCheckItem } from '../lib/checks'
 import MenuEditor from './MenuEditor'
@@ -21,6 +23,12 @@ export default function RecipeBook({ data, checks, onChecksChange, onChecksReset
   const [favs, setFavs] = useState(() => loadFavorites())
   const [open, setOpen] = useState(() => new Set())
   const [memos, setMemos] = useState(() => loadMemos())
+  const [lists, setListsState] = useState(() => loadLists())
+  const [picking, setPicking] = useState(null) // 리스트 담기 패널을 연 메뉴 id
+  const setLists = (next) => {
+    setListsState(next)
+    saveLists(next)
+  }
 
   const updateMemos = (menuId, fn) => {
     const next = { ...memos, [menuId]: fn(memos[menuId] || []) }
@@ -67,7 +75,15 @@ export default function RecipeBook({ data, checks, onChecksChange, onChecksReset
 
   const q = norm(query)
   const list = data.menus
-    .filter((m) => (filter === 'all' ? true : filter === 'fav' ? favs.includes(m.id) : groupOf(m) === filter))
+    .filter((m) =>
+      filter === 'all'
+        ? true
+        : filter === 'fav'
+          ? favs.includes(m.id)
+          : filter.startsWith('list:')
+            ? (lists.find((l) => 'list:' + l.id === filter)?.menuIds || []).includes(m.id)
+            : groupOf(m) === filter
+    )
     .map((m) => {
       if (!q) return { m, hit: null }
       if (matchName(m.name, query) || norm(m.code).includes(q)) return { m, hit: null }
@@ -115,7 +131,7 @@ export default function RecipeBook({ data, checks, onChecksChange, onChecksReset
           aria-label="레시피 검색"
         />
         <div className="chips book-filters" role="radiogroup" aria-label="카테고리">
-          {[['all', '전체'], ['fav', `★ 즐겨찾기 ${favs.length}`], ...groups.map((g) => [g, g])].map(([v, label]) => (
+          {[['all', '전체'], ['fav', `★ 즐겨찾기 ${favs.length}`], ...lists.map((l) => ['list:' + l.id, `≡ ${l.title} ${l.menuIds.length}`]), ...groups.map((g) => [g, g])].map(([v, label]) => (
             <label key={v} className={`chip ${filter === v ? 'is-on' : ''}`}>
               <input type="radio" name="book-filter" checked={filter === v} onChange={() => setFilter(v)} />
               {label}
@@ -131,7 +147,7 @@ export default function RecipeBook({ data, checks, onChecksChange, onChecksReset
         </button>
       </div>
       {!list.length && (
-        <p className="book-empty">{filter === 'fav' && !q ? '★를 누르면 여기에 모여요.' : '찾는 레시피가 없어요.'}</p>
+        <p className="book-empty">{filter === 'fav' && !q ? '★를 누르면 여기에 모여요.' : filter.startsWith('list:') && !q ? '메뉴의 ≡+ 버튼으로 이 리스트에 담을 수 있어요.' : '찾는 레시피가 없어요.'}</p>
       )}
 
       {sections.map((s) => (
@@ -159,7 +175,16 @@ export default function RecipeBook({ data, checks, onChecksChange, onChecksReset
                   >
                     {fav ? '★' : '☆'}
                   </button>
+                  <button
+                    className={`star list-btn ${lists.some((l) => l.menuIds.includes(m.id)) ? 'is-on' : ''}`}
+                    aria-label="리스트에 담기"
+                    aria-expanded={picking === m.id}
+                    onClick={() => setPicking(picking === m.id ? null : m.id)}
+                  >
+                    ≡+
+                  </button>
                 </div>
+                {picking === m.id && <ListPicker lists={lists} menuId={m.id} onChange={setLists} onClose={() => setPicking(null)} />}
 
                 {isOpen && (
                   <div className="book-body">
