@@ -11,8 +11,9 @@ export default function ResultView({ result, onRetry, onNext }) {
 
   return (
     <section className="results">
-      <p className={`score ${allOk ? 'ok' : ''}`}>
-        {total}잔 중 <strong>{result.okCount}잔</strong> 정답
+      <p className={`score ${allOk ? 'ok' : 'bad'}`}>
+        <strong>{allOk ? '정답!' : '아쉬워요'}</strong>
+        {total > 1 && ` ${total}잔 중 ${result.okCount}잔`}
       </p>
 
       {result.cups.map((c, i) => (
@@ -73,7 +74,7 @@ export default function ResultView({ result, onRetry, onNext }) {
 
       <div className="actions">
         <button className="primary" onClick={onNext}>
-          다음 주문 받기
+          다음 메뉴
         </button>
         <button className="secondary" onClick={onRetry}>
           고쳐서 다시 채점

@@ -8,6 +8,7 @@ import Memos from './Memos'
 import IngredientStatus from './IngredientStatus'
 import { isCheckItem } from '../lib/checks'
 import MenuEditor from './MenuEditor'
+import { matchName } from '../lib/hangul'
 import { upsertMenu, deleteMenu } from '../lib/edit'
 
 const norm = (s) => (s || '').replace(/\s+/g, '').toLowerCase()
@@ -69,8 +70,8 @@ export default function RecipeBook({ data, checks, onChecksChange, onChecksReset
     .filter((m) => (filter === 'all' ? true : filter === 'fav' ? favs.includes(m.id) : groupOf(m) === filter))
     .map((m) => {
       if (!q) return { m, hit: null }
-      if (norm(m.name).includes(q) || norm(m.code).includes(q)) return { m, hit: null }
-      const it = m.items.find((i) => norm(i.ingredient).includes(q))
+      if (matchName(m.name, query) || norm(m.code).includes(q)) return { m, hit: null }
+      const it = m.items.find((i) => matchName(i.ingredient, query))
       if (it) return { m, hit: it.ingredient }
       if ((memos[m.id] || []).some((x) => norm(x.text).includes(q))) return { m, hit: null, memoHit: true }
       return null

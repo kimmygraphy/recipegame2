@@ -11,6 +11,8 @@ export const SIZE_MODES = [
 ]
 export const sizeModeOf = (settings) => SIZE_MODES.find((m) => m.id === settings?.sizeMode) || SIZE_MODES[1]
 
+export const difficultyOf = (settings) => (settings?.difficulty === 'hard' ? 'hard' : 'easy')
+
 export const groupOf = (menu) => menu.group || DEFAULT_GROUP
 
 export function groupsOf(data) {

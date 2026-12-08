@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { matchName } from '../lib/hangul'
 
-const norm = (s) => (s || '').replace(/\s+/g, '').toLowerCase()
 
 // 검색창이 달린 재료 선택 드롭다운
 export default function IngredientPicker({ value, options, onChange, label }) {
@@ -11,8 +11,7 @@ export default function IngredientPicker({ value, options, onChange, label }) {
   const listRef = useRef(null)
   const listId = useId()
 
-  const q = norm(query)
-  const list = q ? options.filter((o) => norm(o).includes(q)) : options
+  const list = query.trim() ? options.filter((o) => matchName(o, query)) : options
 
   useEffect(() => {
     if (!open) return

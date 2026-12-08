@@ -1,4 +1,5 @@
 import { groupOf, weightOf, sizeModeOf } from './settings.js'
+import { buildCandidates } from './candidates.js'
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 let seq = 0
@@ -27,16 +28,17 @@ function pickSize(menu, settings) {
   return Math.random() < baseRate ? menu.sizes[0] : pick(menu.sizes.slice(1))
 }
 
-export function makeOrder(data, settings) {
-  const count = 1 + Math.floor(Math.random() * 4) // 1~4잔
-  const cups = Array.from({ length: count }, () => {
-    const menu = pickMenu(data, settings)
-    return { menuId: menu.id, size: pickSize(menu, settings) }
-  })
-  return { no: 100 + Math.floor(Math.random() * 900), cups }
+// 한 번에 한 잔만 출제. 쉬움 모드 후보 재료도 이때 한 번 뽑아 고정
+export function makeOrder(data, settings, prevMenuId) {
+  let menu = pickMenu(data, settings)
+  for (let i = 0; i < 5 && menu.id === prevMenuId && data.menus.length > 1; i++) menu = pickMenu(data, settings)
+  return {
+    cups: [{ menuId: menu.id, size: pickSize(menu, settings) }],
+    candidates: buildCandidates(data, menu),
+  }
 }
 
-export const newRow = () => ({ key: uid(), ingredient: '', amount: '', T: '', t: '', checked: true })
-export const newCupInput = () => ({ rows: [newRow()] })
+export const newRow = (ingredient = '') => ({ key: uid(), ingredient, amount: '', T: '', t: '', checked: true })
+export const newCupInput = () => ({ rows: [] })
 
 export const sizeLabel = (s) => ({ single: '싱글', double: '더블' }[s] || s)

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { addIngredient, deleteIngredient } from '../lib/edit'
+import { matchName } from '../lib/hangul'
 
-const norm = (s) => (s || '').replace(/\s+/g, '').toLowerCase()
 
 // 재료 현황: 재료별로 쓰는 메뉴를 보고, '체크로 채점'을 켜고 끔
 export default function IngredientStatus({ data, checks, onChange, onReset, onDataChange, onRename }) {
@@ -33,8 +33,7 @@ export default function IngredientStatus({ data, checks, onChange, onReset, onDa
       .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
   }, [data])
 
-  const q = norm(query)
-  const list = rows.filter((r) => (!q || norm(r.name).includes(q)) && (!onlyChecked || checks.check.has(r.name)))
+  const list = rows.filter((r) => matchName(r.name, query) && (!onlyChecked || checks.check.has(r.name)))
 
   const toggle = (key, name) => {
     const next = { check: new Set(checks.check), blend: new Set(checks.blend) }
