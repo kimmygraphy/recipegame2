@@ -304,7 +304,8 @@ tr.is-hit td { background: #eef3fb; }
 .pick.is-on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .more-link { display: block; margin-top: 10px; padding-left: 0; font-size: 0.9rem; }
 .search-box { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
-.chosen-h { font-size: 0.95rem; margin: 18px 0 8px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.chosen-h { font-size: 0.95rem; margin: 4px 0 8px; }
+.pick-h { font-size: 0.95rem; margin: 16px 0 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .chosen-empty { margin: 0; }
 .chosen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .chosen-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name tools' 'input input'; gap: 6px 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -340,3 +341,9 @@ tr.is-hit td { background: #eef3fb; }
 .list-menus { list-style: none; margin: 0; padding: 0; }
 .list-menus li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .list-edit > .link { align-self: flex-start; padding-left: 0; }
+/* 방금 추가한 재료 줄을 잠깐 강조 */
+@keyframes row-in { from { background: #fff4cc; } to { background: transparent; } }
+.chosen-row.is-new { animation: row-in 0.9s ease-out; }
+@media (prefers-reduced-motion: reduce) { .chosen-row.is-new { animation: none; } }
+body { overflow-anchor: none; } /* 브라우저 자동 보정과 겹치지 않게, 칩 위치는 직접 맞춤 */
+.quiz-screen { padding-bottom: 60vh; } /* 칩 위치 고정용 여유 공간 */

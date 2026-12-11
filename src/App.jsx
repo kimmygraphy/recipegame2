@@ -34,6 +34,7 @@ export default function App() {
     setActive(0)
     setResult(null)
     setCounted(false)
+    window.scrollTo(0, 0)
   }
 
   useEffect(() => {
@@ -126,7 +127,7 @@ export default function App() {
   const updateCup = (i, patch) => setInputs((prev) => prev.map((c, j) => (j === i ? { ...c, ...patch } : c)))
 
   return (
-    <div className="app">
+    <div className="app quiz-screen">
       <header className="topbar">
         <h1>레시피 연습</h1>
         <div className="topbar-links">
